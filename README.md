@@ -1,5 +1,7 @@
 # Analítica del estado de tickets con registros transaccionales en AWS
 
+![pruebas](https://github.com/charlyquin/analitica-estado-tickets-aws/actions/workflows/pruebas.yml/badge.svg)
+
 Código de la solución del Trabajo Fin de Máster *Analítica del Estado de Tickets con Registros Transaccionales en AWS* (Máster en Big Data, UNIR).
 
 La solución consolida el último estado de cada ticket a partir de los eventos JSON que un servicio de log transaccional guarda en Amazon S3, y publica conteos agregados por mes de servicio para un dashboard. Este repositorio contiene solo el código de la solución. El servicio transaccional que produce los eventos pertenece a la organización y no se publica, ni tampoco datos reales, nombres de buckets o identificadores de cuentas.
@@ -34,22 +36,18 @@ cp .env.example .env   # y ajusta los valores
 ## Prueba rápida con datos sintéticos
 
 ```bash
-python3 scripts/generar_datos_sinteticos.py --out datos/sintetico
-python3 scripts/catalogo_a_parquet.py --csv datos_ejemplo/catalogo_practicas.csv --snapshot 2026-01-15 --out datos
-python3 scripts/generar_manifiesto.py \
-    --inventario datos/sintetico/inventario-sintetico.parquet \
-    --manifest-json datos/sintetico/manifest.json \
-    --catalogo datos/reference/dim_practica/snapshot_date=2026-01-15/dim_practica.parquet \
-    --todo --id hist_ejemplo
-python3 -m pytest
+make demo      # inventario sintético, catálogo en Parquet y manifiesto, sin acceso a AWS
+make pruebas   # pruebas automáticas (también se ejecutan en GitHub Actions en cada push)
 ```
+
+El `Makefile` muestra los comandos que ejecuta cada acción.
 
 ## Manifiesto con Athena
 
 Las plantillas de `sql/athena/` usan variables `${...}` que se toman de `.env` (ver `.env.example`). Se ejecutan en orden:
 
 ```bash
-for f in sql/athena/0*.sql; do bash scripts/ejecutar_athena.sh "$f"; done
+make athena
 ```
 
 Los pasos 1 a 4 y 6 son DDL y no escanean datos. El paso 5 (`UNLOAD`) escribe el manifiesto en Parquet particionado por prefijo de práctica, y los pasos 8 y 9 lo cuentan para compararlo con `generar_manifiesto.py`.
@@ -59,3 +57,7 @@ Los pasos 1 a 4 y 6 son DDL y no escanean datos. El paso 5 (`UNLOAD`) escribe el
 - Las claves de S3 contienen el identificador del ticket (SIN), así que todo lo que se genera a partir de datos reales va a `datos/` o `salidas/`, que están fuera de Git.
 - Los resúmenes y las muestras que imprimen los scripts enmascaran el SIN y el hash de cada clave.
 - `datos_ejemplo/` y el generador sintético usan prefijos, SIN y buckets inventados.
+
+## Licencia
+
+MIT. Ver `LICENSE`.
