@@ -1,0 +1,21 @@
+# Entorno y caché
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Datos y salidas locales (nunca se versionan datos reales)
+datos/
+salidas/
+*.parquet
+*.log
+
+# Configuración local y credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/

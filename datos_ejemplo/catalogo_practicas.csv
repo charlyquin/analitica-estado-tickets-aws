@@ -1,0 +1,5 @@
+id_practica,titulo_practica,prefix_record,activa,id_region,origen
+1,Práctica de ejemplo A,XA,1,10,sintetico
+2,Práctica de ejemplo B,XB,1,10,sintetico
+3,Práctica de ejemplo C,XC,0,20,sintetico
+4,Práctica de ejemplo D,QZ,1,,sintetico

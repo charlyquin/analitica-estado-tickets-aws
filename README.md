@@ -1,0 +1,61 @@
+# Analítica del estado de tickets con registros transaccionales en AWS
+
+Código de la solución del Trabajo Fin de Máster *Analítica del Estado de Tickets con Registros Transaccionales en AWS* (Máster en Big Data, UNIR).
+
+La solución consolida el último estado de cada ticket a partir de los eventos JSON que un servicio de log transaccional guarda en Amazon S3, y publica conteos agregados por mes de servicio para un dashboard. Este repositorio contiene solo el código de la solución. El servicio transaccional que produce los eventos pertenece a la organización y no se publica, ni tampoco datos reales, nombres de buckets o identificadores de cuentas.
+
+## Estado
+
+El repositorio crece por incrementos, según el plan de desarrollo del TFM. Hoy incluye la preparación de la carga histórica:
+
+| Componente | Qué hace |
+|---|---|
+| `scripts/catalogo_a_parquet.py` | Valida el catálogo de prácticas (CSV) y lo convierte en la dimensión `dim_practica` en Parquet, con partición `snapshot_date` |
+| `scripts/generar_manifiesto.py` | Genera en local el manifiesto de carga histórica (lista explícita de objetos JSON) a partir del reporte de S3 Inventory, con comprobación de MD5 |
+| `sql/athena/01–09` | Genera el mismo manifiesto con Athena, sin descargar el inventario, y lo cuenta para compararlo con la versión local |
+| `scripts/ejecutar_athena.sh` y `scripts/renderizar_sql.py` | Lanzan una plantilla SQL en Athena con los valores de `.env` |
+| `scripts/inventario_parquet.py` y `scripts/ver_parquet.py` | Describen la estructura y el volumen del reporte de S3 Inventory (esquema, métricas, figuras), con claves enmascaradas |
+| `scripts/zona_horaria.py` | Compara la fecha de la ruta en S3 con `last_modified_date` para deducir la zona horaria con la que se construye la ruta |
+| `scripts/generar_datos_sinteticos.py` | Crea un inventario sintético con la misma estructura que el real, para probar todo sin datos de la organización |
+
+Se añadirán los jobs de AWS Glue (último estado por ticket y agregados mensuales), el consumidor de notificaciones S3 a SQS, la API y el dashboard.
+
+## Requisitos
+
+- Python 3.10 o superior.
+- AWS CLI v2 configurado con un perfil de solo lectura, solo para ejecutar las consultas de Athena.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install -r requirements.txt
+cp .env.example .env   # y ajusta los valores
+```
+
+## Prueba rápida con datos sintéticos
+
+```bash
+python3 scripts/generar_datos_sinteticos.py --out datos/sintetico
+python3 scripts/catalogo_a_parquet.py --csv datos_ejemplo/catalogo_practicas.csv --snapshot 2026-01-15 --out datos
+python3 scripts/generar_manifiesto.py \
+    --inventario datos/sintetico/inventario-sintetico.parquet \
+    --manifest-json datos/sintetico/manifest.json \
+    --catalogo datos/reference/dim_practica/snapshot_date=2026-01-15/dim_practica.parquet \
+    --todo --id hist_ejemplo
+python3 -m pytest
+```
+
+## Manifiesto con Athena
+
+Las plantillas de `sql/athena/` usan variables `${...}` que se toman de `.env` (ver `.env.example`). Se ejecutan en orden:
+
+```bash
+for f in sql/athena/0*.sql; do bash scripts/ejecutar_athena.sh "$f"; done
+```
+
+Los pasos 1 a 4 y 6 son DDL y no escanean datos. El paso 5 (`UNLOAD`) escribe el manifiesto en Parquet particionado por prefijo de práctica, y los pasos 8 y 9 lo cuentan para compararlo con `generar_manifiesto.py`.
+
+## Datos y privacidad
+
+- Las claves de S3 contienen el identificador del ticket (SIN), así que todo lo que se genera a partir de datos reales va a `datos/` o `salidas/`, que están fuera de Git.
+- Los resúmenes y las muestras que imprimen los scripts enmascaran el SIN y el hash de cada clave.
+- `datos_ejemplo/` y el generador sintético usan prefijos, SIN y buckets inventados.
