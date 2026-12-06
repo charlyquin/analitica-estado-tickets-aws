@@ -3,7 +3,10 @@
 --   - prefijo = letras iniciales del SIN, en mayúsculas
 --   - marca los prefijos que no están en dim_practica
 --   - escribe Parquet particionado por prefijo (una práctica = una partición)
--- La carpeta de destino debe estar vacía (UNLOAD no sobrescribe).
+--   - UNLOAD admite como máximo 100 particiones: con más prefijos, se ejecuta por grupos de prefijos
+-- Cada intento escribe en un destino nuevo (MANIFIESTO_ID con fecha y número de intento):
+-- con partitioned_by, repetir el UNLOAD sobre el mismo destino añade archivos.
+-- Solo se publica el manifiesto que supera los pasos 8 y 9.
 UNLOAD (
   SELECT
     i."bucket",
