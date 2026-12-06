@@ -65,7 +65,10 @@
         "glue:GetPartitions",
         "glue:CreateTable",
         "glue:UpdateTable",
-        "glue:BatchCreatePartition"
+        "glue:BatchCreatePartition",
+        "glue:GetPartition",
+        "glue:BatchGetPartition",
+        "glue:CreatePartition"
       ],
       "Resource": [
         "arn:aws:glue:${AWS_REGION}:*:catalog",
@@ -95,6 +98,30 @@
           "cloudwatch:namespace": "Glue"
         }
       }
+    },
+    {
+      "Sid": "AthenaCoordinador",
+      "Effect": "Allow",
+      "Action": [
+        "athena:StartQueryExecution",
+        "athena:GetQueryExecution",
+        "athena:GetWorkGroup"
+      ],
+      "Resource": "arn:aws:athena:${AWS_REGION}:*:workgroup/primary"
+    },
+    {
+      "Sid": "ResultadosAthenaCoordinador",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:GetBucketLocation",
+        "s3:AbortMultipartUpload"
+      ],
+      "Resource": [
+        "arn:aws:s3:::${S3_BUCKET_ANALITICA}",
+        "arn:aws:s3:::${S3_BUCKET_ANALITICA}/athena-results/coordinador/*"
+      ]
     }
   ]
 }
