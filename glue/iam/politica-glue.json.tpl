@@ -40,6 +40,14 @@
       ]
     },
     {
+      "Sid": "LeerReferencia",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::${S3_BUCKET_ANALITICA}/reference/*"
+    },
+    {
       "Sid": "ListarAnalitica",
       "Effect": "Allow",
       "Action": [
