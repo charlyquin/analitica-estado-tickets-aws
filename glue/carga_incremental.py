@@ -20,7 +20,8 @@ eventos como lote «historico» y recalcula las prácticas; sin pendientes, la v
 reproducir la vigente (prueba de reconciliación).
 
 Argumentos: --CURATED (s3://…/curated/), --CATALOGO (dim_practica en Parquet), --PREFIJOS (p. ej. XA,XB; vacío =
-todas), --ATHENA_BASE, --ATHENA_SALIDA (s3://…/athena-results/coordinador/) y, opcional, --HISTORICO.
+todas), --ATHENA_BASE, --ATHENA_SALIDA (s3://…/athena-results/coordinador/) y, opcionales, --HISTORICO y --CORTE
+(fecha de corte fija, p. ej. la del inventario en la carga inicial del almacén).
 """
 import sys, json, time, hashlib, datetime
 from pyspark.sql import functions as F
@@ -86,6 +87,14 @@ class Athena:
             if time.time() - t0 > limite: raise TimeoutError(sql[:60])
             time.sleep(1)
 
+def nuevo_corte(previo, ultimo_evento, forzado=None):
+    """Fecha de corte de la versión: hasta dónde llegan los datos incluidos. Nunca retrocede: es el máximo
+    entre el corte de la versión anterior y la escritura del último evento del lote (ISO 8601, comparable como
+    texto). Con --CORTE se fija a mano, como en la carga histórica (fecha del inventario)."""
+    if forzado: return forzado
+    c = [x for x in (previo, ultimo_evento) if x]
+    return max(c) if c else None
+
 def sql_vista(version):
     assert version.replace('_', '').isalnum()
     return ('CREATE OR REPLACE VIEW ticket_status_monthly_vigente AS\n'
@@ -99,6 +108,7 @@ def main():
     import boto3
     args = getResolvedOptions(sys.argv, ['CURATED', 'CATALOGO', 'PREFIJOS', 'ATHENA_BASE', 'ATHENA_SALIDA'])
     historico = getResolvedOptions(sys.argv, ['HISTORICO'])['HISTORICO'] if '--HISTORICO' in sys.argv else ''
+    forzado = getResolvedOptions(sys.argv, ['CORTE'])['CORTE'] if '--CORTE' in sys.argv else None
     spark = GlueContext(SparkContext.getOrCreate()).spark_session
     TC.configurar(spark)
     spark.conf.set('spark.sql.sources.partitionOverwriteMode', 'dynamic')
@@ -154,7 +164,7 @@ def main():
             raise SystemExit(f'[p3.2] versión {v} no publicada; los manifiestos siguen pendientes')
         at = Athena(boto3.client('athena'), args['ATHENA_BASE'], args['ATHENA_SALIDA'])
         at.ejecutar('MSCK REPAIR TABLE ticket_current'); at.ejecutar('MSCK REPAIR TABLE ticket_status_monthly')
-        c = corte.strftime('%Y-%m-%dT%H:%M:%SZ') if corte else (previo or {}).get('corte')
+        c = nuevo_corte((previo or {}).get('corte'), corte.strftime('%Y-%m-%dT%H:%M:%SZ') if corte else None, forzado)
         doc = PV.documento(v, c, base, resumen, previo['version'] if previo else None)
         PV.publicar(almacen, bucket, pref, doc)
         at.ejecutar(sql_vista(v))
