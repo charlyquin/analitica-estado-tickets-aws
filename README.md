@@ -15,6 +15,7 @@ El repositorio crece por incrementos, según el plan de desarrollo del TFM. Hoy 
 | `scripts/catalogo_a_parquet.py` | Valida el catálogo de prácticas (CSV) y lo convierte en la dimensión `dim_practica` en Parquet, con partición `snapshot_date` |
 | `scripts/generar_manifiesto.py` | Genera en local el manifiesto de carga histórica (lista explícita de objetos JSON) a partir del reporte de S3 Inventory, con comprobación de MD5 |
 | `sql/athena/01–09` | Genera el mismo manifiesto con Athena, sin descargar el inventario, y lo cuenta para compararlo con la versión local |
+| `sql/athena/10–17` | Tablas de Athena sobre `ticket_current` y `ticket_status_monthly` (todas las versiones), vista de la versión vigente, comprobación de conteos y dos consultas tipo del dashboard |
 | `scripts/ejecutar_athena.sh` y `scripts/renderizar_sql.py` | Lanzan una plantilla SQL en Athena con los valores de `.env` |
 | `scripts/inventario_parquet.py` y `scripts/ver_parquet.py` | Describen la estructura y el volumen del reporte de S3 Inventory (esquema, métricas, figuras), con claves enmascaradas |
 | `scripts/zona_horaria.py` | Compara la fecha de la ruta en S3 con `last_modified_date` para deducir la zona horaria con la que se construye la ruta |
@@ -52,6 +53,12 @@ make athena
 ```
 
 Los pasos 1 a 4 y 6 son DDL y no escanean datos. El paso 5 (`UNLOAD`) escribe el manifiesto en Parquet particionado por prefijo de práctica, y los pasos 8 y 9 lo cuentan para compararlo con `generar_manifiesto.py`.
+
+Después de cada publicación de los jobs de Glue se lanzan los pasos 10 a 17 uno a uno, con `VERSION` igual a la versión de `curated/_publicacion/vigente.json`:
+
+```bash
+for f in sql/athena/1[0-7]_*.sql; do bash scripts/ejecutar_athena.sh "$f" || break; done
+```
 
 ## Datos y privacidad
 

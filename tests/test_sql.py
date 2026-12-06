@@ -9,7 +9,8 @@ from renderizar_sql import VARIABLE, renderizar  # noqa: E402
 
 VALORES = {"ATHENA_DB": "analitica", "S3_BUCKET_ANALITICA": "bucket-analitica-ejemplo",
            "S3_RUTA_INVENTARIO": "s3://bucket-inventario-ejemplo/inventario/data/",
-           "SNAPSHOT_DATE": "2026-01-15", "MANIFIESTO_ID": "hist_ejemplo"}
+           "SNAPSHOT_DATE": "2026-01-15", "MANIFIESTO_ID": "hist_ejemplo",
+           "VERSION": "v20260115_01", "ANIO_DOS": "2026"}
 PLANTILLAS = sorted(glob.glob(os.path.join(RAIZ, "sql", "athena", "*.sql")))
 
 
