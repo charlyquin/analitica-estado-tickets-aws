@@ -21,7 +21,7 @@ El repositorio crece por incrementos, según el plan de desarrollo del TFM. Hoy 
 | `scripts/generar_datos_sinteticos.py` | Crea un inventario sintético con la misma estructura que el real, para probar todo sin datos de la organización |
 | `glue/` | Rol de servicio de Glue con permisos mínimos (`iam/`), job de validación de acceso (`validar_acceso_glue.py`), job de último estado por ticket (`ticket_current.py`), job de agregados mensuales (`ticket_status_monthly.py`), job de publicación por versiones (`publicar_version.py`) y script que los crea (`crear_job_validar_acceso.sh`) |
 
-Se añadirán, el consumidor de notificaciones S3 a SQS, la API y el dashboard.
+Se añadirán el consumidor de notificaciones S3 a SQS, la API y el dashboard.
 
 ## Requisitos
 
