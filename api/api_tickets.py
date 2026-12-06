@@ -159,8 +159,8 @@ class Servicios:
         return filas[0], filas[1:]  # cabecera y datos
 
 
-def conteos(srv, params):
-    t0 = srv.reloj()
+def conteos(srv, params, t0=None):
+    t0 = srv.reloj() if t0 is None else t0
     cfg = srv.cfg
     filtros, agrupar = validar(params, cfg['alcance'])
     p = srv.puntero()
@@ -189,6 +189,7 @@ def responder(estado, cuerpo):
 
 
 def atender(srv, evento):
+    t0 = srv.reloj()  # 'ms' cubre toda la solicitud: token, puntero, caché y Athena
     ruta = evento.get('rawPath', '')
     metodo = evento.get('requestContext', {}).get('http', {}).get('method', 'GET')
     try:
@@ -203,7 +204,7 @@ def atender(srv, evento):
             p = srv.puntero()
             return responder(200, {k: p.get(k) for k in ('version', 'corte', 'publicado_utc')})
         if ruta.endswith('/v1/conteos'):
-            r = conteos(srv, evento.get('queryStringParameters'))
+            r = conteos(srv, evento.get('queryStringParameters'), t0)
             print(f"[p3.5] cache={r['cache']} ms={r['ms']} filas={len(r['filas'])} version={r['version']}")
             return responder(200, r)
         return responder(404, {'error': 'ruta no encontrada'})
@@ -214,10 +215,16 @@ def atender(srv, evento):
         return responder(502, {'error': 'no se pudo obtener el conteo'})
 
 
-_SRV = None
+def _crear_servicios():
+    import boto3
+    return Servicios(config(), boto3.client('s3'), boto3.client('dynamodb'), boto3.client('athena'))
+
+# En Lambda, boto3 y los clientes se crean en la fase de inicio (fuera de la primera solicitud):
+# crearlos dentro del handler sumaba unos 3 s a la primera invocación de cada entorno.
+_SRV = _crear_servicios() if os.environ.get('AWS_LAMBDA_FUNCTION_NAME') else None
+
 def handler(evento, contexto):
     global _SRV
     if _SRV is None:
-        import boto3
-        _SRV = Servicios(config(), boto3.client('s3'), boto3.client('dynamodb'), boto3.client('athena'))
+        _SRV = _crear_servicios()
     return atender(_SRV, evento)
