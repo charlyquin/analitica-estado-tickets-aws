@@ -21,9 +21,10 @@ El repositorio crece por incrementos, según el plan de desarrollo del TFM. Hoy 
 | `scripts/zona_horaria.py` | Compara la fecha de la ruta en S3 con `last_modified_date` para deducir la zona horaria con la que se construye la ruta |
 | `scripts/generar_datos_sinteticos.py` | Crea un inventario sintético con la misma estructura que el real, para probar todo sin datos de la organización |
 | `sqs/` | Consumidor (Lambda) de los avisos de S3 en SQS que escribe manifiestos incrementales en JSON Lines antes de confirmar los mensajes; política de la cola, rol mínimo de la Lambda y configuración de notificación del bucket (plantillas), con pruebas sin AWS |
+| `api/` | API de conteos (Lambda tras una HTTP API de API Gateway): valida los filtros, busca la respuesta en una caché de DynamoDB con clave por versión y, si falta, consulta Athena con parámetros; rol mínimo (plantilla) y pruebas sin AWS |
 | `glue/` | Rol de servicio de Glue con permisos mínimos (`iam/`), job de validación de acceso (`validar_acceso_glue.py`), job de último estado por ticket (`ticket_current.py`), job de agregados mensuales (`ticket_status_monthly.py`), job de publicación por versiones (`publicar_version.py`) y script que los crea (`crear_job_validar_acceso.sh`) |
 
-Se añadirán la API y el dashboard.
+Se añadirá el dashboard.
 
 ## Requisitos
 
