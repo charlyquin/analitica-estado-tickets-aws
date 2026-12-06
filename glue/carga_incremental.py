@@ -112,6 +112,7 @@ def main():
     spark = GlueContext(SparkContext.getOrCreate()).spark_session
     TC.configurar(spark)
     spark.conf.set('spark.sql.sources.partitionOverwriteMode', 'dynamic')
+    spark.conf.set('spark.sql.files.ignoreMissingFiles', 'true')   # un objeto borrado tras el aviso no bloquea el lote
     spark.conf.set('spark.sql.sources.partitionColumnTypeInference.enabled', 'false')
     t0 = time.time()
     base = args['CURATED'].rstrip('/'); bucket, pref = PV.separar(base)
