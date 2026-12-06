@@ -20,9 +20,10 @@ El repositorio crece por incrementos, según el plan de desarrollo del TFM. Hoy 
 | `scripts/inventario_parquet.py` y `scripts/ver_parquet.py` | Describen la estructura y el volumen del reporte de S3 Inventory (esquema, métricas, figuras), con claves enmascaradas |
 | `scripts/zona_horaria.py` | Compara la fecha de la ruta en S3 con `last_modified_date` para deducir la zona horaria con la que se construye la ruta |
 | `scripts/generar_datos_sinteticos.py` | Crea un inventario sintético con la misma estructura que el real, para probar todo sin datos de la organización |
+| `sqs/` | Consumidor (Lambda) de los avisos de S3 en SQS que escribe manifiestos incrementales en JSON Lines antes de confirmar los mensajes; política de la cola, rol mínimo de la Lambda y configuración de notificación del bucket (plantillas), con pruebas sin AWS |
 | `glue/` | Rol de servicio de Glue con permisos mínimos (`iam/`), job de validación de acceso (`validar_acceso_glue.py`), job de último estado por ticket (`ticket_current.py`), job de agregados mensuales (`ticket_status_monthly.py`), job de publicación por versiones (`publicar_version.py`) y script que los crea (`crear_job_validar_acceso.sh`) |
 
-Se añadirán el consumidor de notificaciones S3 a SQS, la API y el dashboard.
+Se añadirán la API y el dashboard.
 
 ## Requisitos
 
