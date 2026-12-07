@@ -8,7 +8,7 @@ La solución consolida el último estado de cada ticket a partir de los eventos 
 
 ## Estado
 
-El repositorio crece por incrementos, según el plan de desarrollo del TFM. Hoy incluye la preparación de la carga histórica:
+El repositorio crece por incrementos, según el plan de desarrollo del TFM. Hoy incluye la carga histórica e incremental, la API y el dashboard:
 
 | Componente | Qué hace |
 |---|---|
@@ -23,9 +23,9 @@ El repositorio crece por incrementos, según el plan de desarrollo del TFM. Hoy 
 | `sqs/` | Consumidor (Lambda) de los avisos de S3 en SQS que escribe manifiestos incrementales en JSON Lines antes de confirmar los mensajes; política de la cola, rol mínimo de la Lambda y configuración de notificación del bucket (plantillas), con pruebas sin AWS |
 | `coordinador/` | Lambda que EventBridge Scheduler invoca cada hora: si hay manifiestos pendientes, arranca el job de carga incremental; roles mínimos de la Lambda y del programador (plantillas) y pruebas sin AWS |
 | `api/` | API de conteos (Lambda tras una HTTP API de API Gateway): valida los filtros, busca la respuesta en una caché de DynamoDB con clave por versión y, si falta, consulta Athena con parámetros; rol mínimo (plantilla) y pruebas sin AWS |
+| `dashboard/` | Página con D3 servida por nginx, que hace de proxy de solo lectura hacia la API y añade el token en el servidor; acceso con usuario y contraseña y despliegue con Docker Compose detrás de traefik |
 | `glue/` | Rol de servicio de Glue con permisos mínimos (`iam/`), job de validación de acceso (`validar_acceso_glue.py`), job de último estado por ticket (`ticket_current.py`), job de agregados mensuales (`ticket_status_monthly.py`), job de publicación por versiones (`publicar_version.py`), job de carga incremental (`carga_incremental.py`) y script que los crea (`crear_job_validar_acceso.sh`) |
 
-Se añadirá el dashboard.
 
 ## Requisitos
 

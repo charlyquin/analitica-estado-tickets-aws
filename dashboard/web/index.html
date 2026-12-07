@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estado de tickets por mes del DOS</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main class="viz-root">
+  <header class="cabecera">
+    <div>
+      <h1>Estado de tickets por mes del DOS</h1>
+      <p class="sub">Tickets agrupados por el mes de la fecha de servicio (DOS) y por la etapa de su último estado conocido.</p>
+    </div>
+    <div class="corte" id="corte" aria-live="polite">
+      <span class="corte-etiqueta">Datos al corte</span>
+      <strong id="corte-fecha">…</strong>
+      <span class="corte-detalle" id="corte-detalle"></span>
+    </div>
+  </header>
+
+  <form class="filtros" id="filtros" aria-label="Filtros">
+    <label>Año del DOS<select name="dos_year" id="f-anio"></select></label>
+    <label>Mes del DOS<select name="mes_dos" id="f-mes"><option value="">Todos</option></select></label>
+    <label>Práctica<select name="practica" id="f-practica"><option value="">Todas</option></select></label>
+    <label>Facility<select name="facility" id="f-facility"><option value="">Todas</option></select></label>
+    <label>Etapa<select name="etapa" id="f-etapa"><option value="">Todas</option></select></label>
+    <label>Estado<select name="estado" id="f-estado"><option value="">Todos</option></select></label>
+    <button type="button" id="limpiar">Quitar filtros</button>
+  </form>
+
+  <p class="aviso" id="aviso" role="status" hidden></p>
+
+  <section class="tiles" id="tiles" aria-label="Totales"></section>
+
+  <section class="panel">
+    <h2>Tickets por mes del DOS y etapa</h2>
+    <p class="nota">Cada barra es un mes de servicio. Un ticket cuenta en el mes de su DOS, no en el mes en que se actualizó.</p>
+    <div class="leyenda" id="leyenda-mes"></div>
+    <div class="grafico" id="grafico-mes"></div>
+    <details><summary>Ver como tabla</summary><div id="tabla-mes"></div></details>
+  </section>
+
+  <div class="dos-col">
+    <section class="panel">
+      <h2>Tickets por estado</h2>
+      <div id="tabla-estado"></div>
+    </section>
+    <section class="panel">
+      <h2>Tickets por facility y etapa</h2>
+      <p class="nota">Para comparar facilities. Pasa el cursor por una barra para ver el detalle.</p>
+      <div class="leyenda" id="leyenda-facility"></div>
+      <div id="grafico-facility"></div>
+    </section>
+  </div>
+
+  <footer class="pie" id="pie"></footer>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+</main>
+<script src="vendor/d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

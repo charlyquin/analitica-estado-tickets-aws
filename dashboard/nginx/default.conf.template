@@ -1,0 +1,41 @@
+# Dashboard de P3.6: sirve la página y reenvía /api/ a la API de conteos (P3.5) añadiendo el token.
+# La imagen oficial de nginx sustituye ${API_URL}, ${API_HOST} y ${API_TOKEN} al arrancar (envsubst);
+# el token vive solo en el servidor y nunca llega al navegador.
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    # proxy_pass lleva variables ($1), así que nginx resuelve el host de la API en cada petición:
+    # 127.0.0.11 es el DNS interno de Docker en la red del compose.
+    resolver 127.0.0.11 valid=30s ipv6=off;
+    resolver_timeout 5s;
+
+    # Acceso solo para los usuarios de la prueba (archivo htpasswd montado desde /srv/tfm)
+    auth_basic "Dashboard TFM";
+    auth_basic_user_file /etc/nginx/htpasswd;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'" always;
+
+    location = / { expires -1; try_files /index.html =404; }
+    location ~ ^/(index\.html|app\.js|estilos\.css|vendor/d3\.min\.js|vendor/d3-LICENSE\.txt)$ { expires -1; }   # sin add_header: así hereda las cabeceras de seguridad
+
+    # Solo las dos rutas de lectura de la API y solo GET
+    location ~ ^/api/v1/(version|conteos)$ {
+        limit_except GET { deny all; }
+        proxy_pass ${API_URL}/v1/$1$is_args$args;
+        proxy_set_header Host ${API_HOST};
+        proxy_set_header x-api-token "${API_TOKEN}";
+        proxy_set_header Authorization "";
+        proxy_ssl_server_name on;
+        proxy_ssl_name ${API_HOST};
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 35s;
+    }
+    location /api/ { return 404; }
+    location / { return 404; }
+}

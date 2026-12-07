@@ -1,0 +1,24 @@
+# Dashboard: nginx sirve la página y hace de proxy de solo lectura hacia la API de conteos.
+# Pensado para un servidor con traefik (certresolver letsencrypt): DOMINIO=dashboard.ejemplo.org docker compose up -d
+name: tfm
+services:
+  dashboard:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    env_file: /srv/tfm/dashboard/api.env          # API_URL, API_HOST, API_TOKEN (fuera del repositorio)
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - /srv/tfm/dashboard/htpasswd:/etc/nginx/htpasswd:ro
+    expose:
+      - "80"
+    mem_limit: 128m
+    cpus: 0.25
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.tfm-dashboard.rule=Host(`${DOMINIO:?define DOMINIO}`)
+      - traefik.http.routers.tfm-dashboard.entrypoints=websecure
+      - traefik.http.routers.tfm-dashboard.tls=true
+      - traefik.http.routers.tfm-dashboard.tls.certresolver=letsencrypt
+      - traefik.http.routers.tfm-dashboard.service=tfm-dashboard
+      - traefik.http.services.tfm-dashboard.loadbalancer.server.port=80
