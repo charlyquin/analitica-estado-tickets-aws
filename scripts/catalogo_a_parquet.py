@@ -98,7 +98,7 @@ def main():
     if os.path.isfile(viejo):
         print(f"Aviso: {viejo} es de una versión anterior; bórralo para que la carpeta del Parquet solo tenga el Parquet.")
 
-    leida = pq.read_table(pq_path)
+    leida = pq.ParquetFile(pq_path).read()   # read_table infiere la partición snapshot_date de la ruta (pyarrow >= 21)
     assert leida.schema.equals(ESQUEMA) and leida.num_rows == len(filas)
     activas = sum(datos["activa"])
     print(f"Validación correcta: {len(filas)} prácticas ({activas} activas, {len(filas) - activas} inactivas), prefix_record e id_practica únicos.")
