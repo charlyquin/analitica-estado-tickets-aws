@@ -20,6 +20,8 @@ El repositorio crece por incrementos, según el plan de desarrollo del TFM. Hoy 
 | `scripts/inventario_parquet.py` y `scripts/ver_parquet.py` | Describen la estructura y el volumen del reporte de S3 Inventory (esquema, métricas, figuras), con claves enmascaradas |
 | `scripts/zona_horaria.py` | Compara la fecha de la ruta en S3 con `last_modified_date` para deducir la zona horaria con la que se construye la ruta |
 | `scripts/generar_datos_sinteticos.py` | Crea un inventario sintético con la misma estructura que el real, para probar todo sin datos de la organización |
+| `scripts/manifiesto_desde_claves.sh` | Genera un manifiesto en el formato del consumidor de SQS a partir de una lista de claves de S3 (fecha de escritura con `head-object`), para probar llegadas tardías y reprocesamiento |
+| `scripts/comparar_monthly.py` | Compara el Parquet de `ticket_status_monthly` con un recuento de referencia (CSV) por práctica, facility, mes del DOS, etapa y estado analítico |
 | `sqs/` | Consumidor (Lambda) de los avisos de S3 en SQS que escribe manifiestos incrementales en JSON Lines antes de confirmar los mensajes; política de la cola, rol mínimo de la Lambda y configuración de notificación del bucket (plantillas), con pruebas sin AWS |
 | `coordinador/` | Lambda que EventBridge Scheduler invoca cada hora: si hay manifiestos pendientes, arranca el job de carga incremental; roles mínimos de la Lambda y del programador (plantillas) y pruebas sin AWS |
 | `api/` | API de conteos (Lambda tras una HTTP API de API Gateway): valida los filtros, busca la respuesta en una caché de DynamoDB con clave por versión y, si falta, consulta Athena con parámetros; rol mínimo (plantilla) y pruebas sin AWS |
